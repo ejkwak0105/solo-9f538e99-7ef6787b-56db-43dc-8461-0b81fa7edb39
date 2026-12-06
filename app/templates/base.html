@@ -10,7 +10,10 @@
   <header class="topbar">
     <div class="brand">
       <span class="logo">▦</span>
-      <span>地图瓦片缓存预热</span>
+      <span>{{ panel_name }}</span>
+      <span class="scope-chip" title="本面板在共用 Redis 中的键隔离范围；瓦片缓存值键沿用 TILE_KEY_PREFIX + 瓦片编号">
+        前缀 <code>{{ panel_tile_prefix }}</code>
+      </span>
     </div>
     <nav>
       <a href="{{ url_for('panel.index') }}" class="{{ 'active' if request.endpoint == 'panel.index' }}">瓦片面板</a>

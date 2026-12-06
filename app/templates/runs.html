@@ -2,7 +2,7 @@
 {% block title %}预热记录{% endblock %}
 {% block content %}
 <h1>预热记录</h1>
-<div class="sub">记录保存在 Redis，网页重启或回包丢失后仍可查看逐项恢复/跳过原因。</div>
+<div class="sub">记录保存在 Redis，按 TILE_KEY_PREFIX 派生的作用域隔离；网页重启或回包丢失后仍可查看逐项恢复/跳过原因。</div>
 
 {% if error %}<div class="error-box" style="margin-top:16px">{{ error }}</div>{% endif %}
 
@@ -13,6 +13,7 @@
       <tr>
         <th>任务</th>
         <th>状态</th>
+        <th>键作用域</th>
         <th>快照</th>
         <th>开始 (UTC)</th>
         <th>已处理</th>
@@ -29,6 +30,15 @@
         <td><span class="badge {{ run.status_class }}">{{ run.status_label }}</span>
           {% if run.stale %}<div class="small-muted">无心跳</div>{% endif %}
         </td>
+        <td>
+          {% if run.prefix_known %}
+            <span class="small-muted" title="由本面板 TILE_KEY_PREFIX 派生，同前缀面板共享">
+              <code>{{ run.prefix_scope }}</code>
+            </span>
+          {% else %}
+            <span class="badge warn" title="前缀隔离升级前的旧版全局记录，无法确认属于哪个 TILE_KEY_PREFIX">前缀未知</span>
+          {% endif %}
+        </td>
         <td class="small-muted">{{ run.snapshot_id }}</td>
         <td class="ttl">{{ run.started_at_iso }}</td>
         <td class="ttl">{{ run.processed }}/{{ run.total }}</td>
@@ -40,6 +50,10 @@
       {% endfor %}
     </tbody>
   </table>
+  <div class="small-muted" style="margin-top:10px">
+    带“前缀未知”徽标的是升级前写入旧版全局键的历史记录，仍可通过原链接打开；
+    升级后的新任务只在相同 TILE_KEY_PREFIX 的面板记录中出现。
+  </div>
   {% else %}
     <div class="empty">还没有预热记录。回到 <a href="{{ url_for('panel.index') }}">瓦片面板</a> 启动一次。</div>
   {% endif %}

@@ -65,6 +65,9 @@ def prewarm_one(store: TileStore, tile: SnapshotTile, now: int) -> dict:
         "status_class": RESULT_CLASSES.get(outcome.status, "muted"),
         "detail": outcome.detail,
         "existing_path": outcome.existing_path,
+        # "own" = this prefix scope's marker; "legacy_unknown" = old global
+        # marker with no prefix attribution; None when no touch was seen.
+        "marker_source": outcome.marker_source,
         "at": now,
         "at_iso": _iso(now),
     }

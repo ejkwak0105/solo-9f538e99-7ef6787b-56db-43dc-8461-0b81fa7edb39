@@ -243,6 +243,7 @@ def tile_status(tile_id: str):
             "%Y-%m-%dT%H:%M:%SZ"
         ),
         "touched": state.touched,
+        "legacy_touched": state.legacy_touched,
         "last_action": state.last_action,
         "state_label": state.state_label,
     }

@@ -219,3 +219,46 @@ details.actions[open] summary { margin-bottom: 6px; }
 
 .run-list td { vertical-align: middle; }
 .nowrap { white-space: nowrap; }
+
+/* Prefix isolation / legacy-unknown markers */
+.scope-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #bcd6ff;
+  border: 1px solid rgba(106, 169, 255, .35);
+  background: rgba(106, 169, 255, .08);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.scope-chip code,
+.isolation-note code,
+.snapshot-meta code,
+.status-banner code {
+  font-family: var(--mono);
+  font-size: .92em;
+  color: #d7e5ff;
+}
+.isolation-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(106, 169, 255, .3);
+  background: rgba(106, 169, 255, .06);
+  border-radius: 8px;
+  color: #c6d6f2;
+  font-size: 13px;
+}
+.warn-text { color: var(--warn) !important; }
+.legacy-banner {
+  border-left-color: var(--warn) !important;
+  background: rgba(245, 181, 68, .08) !important;
+  color: #f3d9a4 !important;
+}
+@media (max-width: 900px) {
+  .topbar { flex-direction: column; gap: 8px; align-items: flex-start; }
+  .scope-chip { white-space: normal; }
+}

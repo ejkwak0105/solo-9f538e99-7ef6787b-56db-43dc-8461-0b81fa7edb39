@@ -26,6 +26,7 @@ def create_app(
         REDIS_URL=os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/0"),
         SNAPSHOT_PATH=str(DEFAULT_SNAPSHOT_PATH),
         TILE_KEY_PREFIX=os.environ.get("TILE_KEY_PREFIX", "tile:"),
+        PANEL_NAME=os.environ.get("PANEL_NAME", "地图瓦片缓存预热"),
         DEFAULT_WRITE_TTL_SECONDS=int(
             os.environ.get("DEFAULT_WRITE_TTL_SECONDS", "3600")
         ),
@@ -60,6 +61,14 @@ def create_app(
     app.extensions["tile_snapshot"] = snapshot
     app.extensions["tile_redis"] = redis_client
     app.extensions["tile_store"] = store
+
+    @app.context_processor
+    def _panel_identity() -> dict:
+        return {
+            "panel_name": app.config["PANEL_NAME"],
+            "panel_tile_prefix": app.config["TILE_KEY_PREFIX"],
+            "panel_scope": store.scope,
+        }
 
     from .routes import bp
 

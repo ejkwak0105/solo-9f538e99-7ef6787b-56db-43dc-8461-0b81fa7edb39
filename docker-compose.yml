@@ -1,30 +1,71 @@
 services:
   redis:
     image: redis:7.2-alpine
-    # Tile cache only: no RDB/AOF. Restarting Redis empties the new cache;
-    # the bundled snapshot is still the recovery source, so just re-run prewarm.
-    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    # Shared Redis for both panels.  AOF + named volume keep the tile cache,
+    # scoped journals/locks and any pre-upgrade legacy keys across `up` /
+    # rebuild / restart, so the prefix-isolation upgrade preserves old data.
+    command:
+      - redis-server
+      - --save
+      - "60 1"
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
     ports:
+      # Exposed only on the host loopback for seeding / verification.
       - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s
       timeout: 2s
       retries: 10
 
-  web:
+  # Panel A: tile value keys are `tile:a:<tile_id>`; its metadata, run
+  # journal, run index and lock live under the scope derived from that prefix.
+  panel-a:
     build: .
+    image: tile-prewarm-panel:latest
     depends_on:
       redis:
         condition: service_healthy
     environment:
       REDIS_URL: redis://redis:6379/0
+      TILE_KEY_PREFIX: "tile:a:"
+      PANEL_NAME: "瓦片面板 A（前缀 tile:a:）"
       # Override with your own value in a real deployment.
-      SECRET_KEY: change-me
+      SECRET_KEY: change-me-panel-a
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Panel B: same Redis, different TILE_KEY_PREFIX -> fully separate markers,
+  # records and locks; its prewarm can run concurrently with panel A.
+  panel-b:
+    build: .
+    image: tile-prewarm-panel:latest
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      TILE_KEY_PREFIX: "tile:b:"
+      PANEL_NAME: "瓦片面板 B（前缀 tile:b:）"
+      SECRET_KEY: change-me-panel-b
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  redis-data:
+    name: tile-prewarm-redis-data
